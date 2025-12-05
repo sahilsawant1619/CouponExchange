@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CouponExchange Marketplace</title>
+    
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        /* RESET & BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #f8f9fa;
+            color: #202124;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* LAYOUT */
+        .app-container {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 64px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* HEADER */
+        .header {
+            grid-column: 1 / -1;
+            background: white;
+            border-bottom: 1px solid #dadce0;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a73e8;
+        }
+        
+        .logo-icon { font-size: 2rem; }
+        
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border: 1px solid #dadce0;
+            border-radius: 24px;
+            font-size: 1rem;
+            background: #f1f3f4;
+            transition: all 0.2s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .role-select {
+            padding: 8px 12px;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: white;
+            cursor: pointer;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            background: white;
+            border-right: 1px solid #dadce0;
+            padding: 24px 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            flex: 1;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 24px;
+            color: #5f6368;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-link:hover {
+            background: #f8f9fa;
+        }
+        
+        .nav-link.active {
+            background: #e3f2fd;
+            color: #1a73e8;
+            border-left-color: #1a73e8;
+        }
+        
+        /* MAIN CONTENT */
+        .main-content {
+            padding: 32px;
+            overflow-y: auto;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-header {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        
+        .section-subtitle {
+            color: #5f6368;
+        }
+        
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .analytics-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .analytics-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .analytics-card__icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .analytics-card__title {
+            font-size: 0.875rem;
+            color: #5f6368;
+            margin-bottom: 4px;
+        }
+        
+        .analytics-card__value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        /* COUPON CARDS */
+        .coupons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        
+        .coupon-card {
+            border: 1px solid #dadce0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .coupon-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .coupon-card__header {
+            padding: 16px;
+            border-bottom: 1px solid #dadce0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .coupon-card__merchant {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-verified {
+            background: #e8f5e9;
+            color: #0f9d58;
+        }
+        
+        .coupon-card__content {
+            padding: 16px;
+        }
+        
+        .coupon-card__title {
+            font-size: 1.125rem;
+            margin-bottom: 12px;
+        }
+        
+        .coupon-card__discount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f9d58;
+            margin-bottom: 4px;
+        }
+        
+        .coupon-card__price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a73e8;
+        }
+        
+        .coupon-card__footer {
+            padding: 16px;
+            border-top: 1px solid #dadce0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* BUTTONS */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #1a73e8;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0d47a1;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #202124;
+            border: 1px solid #dadce0;
+        }
+        
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+        
+        /* FORMS */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #dadce0;
+        }
+        
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #5f6368;
+        }
+        
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+        
+        .toast {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s;
+        }
+        
+        .toast-success {
+            border-left: 4px solid #0f9d58;
+        }
+        
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 64px 1fr;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 64px;
+                left: 0;
+                bottom: 0;
+                z-index: 99;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .coupons-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon" aria-hidden="true">🎫</span>
+                <span>CouponExchange</span>
+            </div>
+            
+            <div class="search-container">
+                <input type="search" class="search-input" placeholder="Search coupons...">
+            </div>
+            
+            <div>
+                <select class="role-select" id="roleSwitcher">
+                    <option value="buyer">Buyer</option>
+                    <option value="seller">Seller</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-section="dashboard">
+                    <span class="material-icons">dashboard</span>
+                    Dashboard
+                </a></li>
+                <li><a href="#" class="nav-link" data-section="browse">
+                    <span class="material-icons">store</span>
+                    Browse Coupons
+                </a></li>
+                <li><a href="#" class="nav-link" data-section="sell">
+                    <span class="material-icons">sell</span>
+                    Sell Coupon
+                </a></li>
+                <li><a href="#" class="nav-link" data-section="wallet">
+                    <span class="material-icons">account_balance_wallet</span>
+                    My Wallet
+                </a></li>
+                <li><a href="#" class="nav-link" data-section="orders">
+                    <span class="material-icons">receipt</span>
+                    Orders
+                </a></li>
+                <li class="admin-only" style="display: none;">
+                    <a href="#" class="nav-link" data-section="analytics">
+                        <span class="material-icons">analytics</span>
+                        Analytics
+                    </a></li>
+            </ul>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard -->
+            <section class="content-section active" id="dashboard-section">
+                <div class="section-header">
+                    <h1 class="section-title">Dashboard</h1>
+                    <p class="section-subtitle" id="welcomeMessage">Welcome back! Find great deals.</p>
+                </div>
+                
+                <div class="analytics-cards">
+                    <div class="card analytics-card">
+                        <div class="analytics-card__icon" style="background: #e3f2fd; color: #1a73e8;">
+                            <span class="material-icons">inventory</span>
+                        </div>
+                        <div>
+                            <h3 class="analytics-card__title">Available Coupons</h3>
+                            <p class="analytics-card__value" id="couponCount">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card analytics-card">
+                        <div class="analytics-card__icon" style="background: #e8f5e9; color: #0f9d58;">
+                            <span class="material-icons">shopping_cart</span>
+                        </div>
+                        <div>
+                            <h3 class="analytics-card__title">Active Sales</h3>
+                            <p class="analytics-card__value" id="activeSales">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card analytics-card admin-only" style="display: none;">
+                        <div class="analytics-card__icon" style="background: #fff3e0; color: #f57c00;">
+                            <span class="material-icons">gavel</span>
+                        </div>
+                        <div>
+                            <h3 class="analytics-card__title">Pending Disputes</h3>
+                            <p class="analytics-card__value" id="pendingDisputes">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Recent Listings</h2>
+                    <div class="coupons-grid" id="dashboardCoupons">
+                        <!-- Coupons will be loaded here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Browse Coupons -->
+            <section class="content-section" id="browse-section">
+                <div class="section-header">
+                    <h1 class="section-title">Browse Coupons</h1>
+                    <p class="section-subtitle">Find great deals from trusted sellers</p>
+                </div>
+                
+                <div class="coupons-grid" id="browseCoupons">
+                    <!-- Coupons will be loaded here -->
+                </div>
+            </section>
+            
+            <!-- Sell Coupon -->
+            <section class="content-section" id="sell-section">
+                <div class="section-header">
+                    <h1 class="section-title">Sell a Coupon</h1>
+                    <p class="section-subtitle">List your unused coupon for sale</p>
+                </div>
+                
+                <div class="card">
+                    <form id="sellForm">
+                        <div class="form-group">
+                            <label class="form-label">Coupon Title *</label>
+                            <input type="text" class="form-input" id="couponTitle" placeholder="e.g., 50% off Nike shoes" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Merchant *</label>
+                            <select class="form-input" id="couponMerchant" required>
+                                <option value="">Select merchant</option>
+                                <option value="Amazon">Amazon</option>
+                                <option value="Walmart">Walmart</option>
+                                <option value="Nike">Nike</option>
+                                <option value="Starbucks">Starbucks</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Discount Type *</label>
+                            <div style="display: flex; gap: 20px;">
+                                <label>
+                                    <input type="radio" name="discountType" value="percentage" checked> Percentage
+                                </label>
+                                <label>
+                                    <input type="radio" name="discountType" value="fixed"> Fixed Amount
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Discount Value *</label>
+                            <input type="number" class="form-input" id="discountValue" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Your Price *</label>
+                            <input type="number" class="form-input" id="sellingPrice" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Coupon Code *</label>
+                            <input type="text" class="form-input" id="couponCode" required>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="resetForm">Clear</button>
+                            <button type="submit" class="btn btn-primary">List for Sale</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Wallet -->
+            <section class="content-section" id="wallet-section">
+                <div class="section-header">
+                    <h1 class="section-title">My Wallet</h1>
+                    <p class="section-subtitle">Manage your balance</p>
+                </div>
+                
+                <div class="analytics-cards">
+                    <div class="card analytics-card">
+                        <div class="analytics-card__icon" style="background: #e3f2fd; color: #1a73e8;">
+                            <span class="material-icons">account_balance_wallet</span>
+                        </div>
+                        <div>
+                            <h3 class="analytics-card__title">Available Balance</h3>
+                            <p class="analytics-card__value" id="availableBalance">$0.00</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card analytics-card">
+                        <div class="analytics-card__icon" style="background: #fff3e0; color: #f57c00;">
+                            <span class="material-icons">lock_clock</span>
+                        </div>
+                        <div>
+                            <h3 class="analytics-card__title">In Escrow</h3>
+                            <p class="analytics-card__value" id="escrowBalance">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Orders -->
+            <section class="content-section" id="orders-section">
+                <div class="section-header">
+                    <h1 class="section-title">My Orders</h1>
+                    <p class="section-subtitle">Track your purchases and sales</p>
+                </div>
+                
+                <div class="card">
+                    <div id="ordersList">
+                        <!-- Orders will be loaded here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Analytics (Admin) -->
+            <section class="content-section" id="analytics-section">
+                <div class="section-header">
+                    <h1 class="section-title">Admin Analytics</h1>
+                    <p class="section-subtitle">Platform overview</p>
+                </div>
+                
+                <div class="card">
+                    <p>Admin dashboard content would be here.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script>
+        // ===== APP STATE =====
+        const state = {
+            currentUser: {
+                id: 'user_1',
+                name: 'Demo User',
+                role: 'buyer',
+                wallet: {
+                    balance: 1000.00,
+                    escrow: 0
+                },
+                transactions: [],
+                wishlist: []
+            },
+            coupons: [],
+            users: []
+        };
+        
+        // ===== UTILITY FUNCTIONS =====
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="material-icons">${type === 'success' ? 'check_circle' : 'error'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function updateUIForRole(role) {
+            // Update welcome message
+            const messages = {
+                buyer: 'Welcome back! Find great deals on coupons.',
+                seller: 'Manage your listings and track sales.',
+                admin: 'Platform overview and management.'
+            };
+            document.getElementById('welcomeMessage').textContent = messages[role] || messages.buyer;
+            
+            // Show/hide admin elements
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.style.display = role === 'admin' ? 'block' : 'none';
+            });
+            
+            // Update user role
+            state.currentUser.role = role;
+            saveToLocalStorage();
+        }
+        
+        function switchSection(section) {
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${section}"]`).classList.add('active');
+            
+            // Show/hide sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`${section}-section`).classList.add('active');
+            
+            // Load section-specific data
+            if (section === 'dashboard') {
+                loadDashboard();
+            } else if (section === 'browse') {
+                loadBrowseCoupons();
+            } else if (section === 'wallet') {
+                loadWallet();
+            }
+        }
+        
+        function createCouponCard(coupon) {
+            const discountDisplay = coupon.discountType === 'percentage' 
+                ? `${coupon.discountValue}% OFF`
+                : `$${coupon.discountValue} OFF`;
+            
+            return `
+                <div class="coupon-card" data-id="${coupon.id}">
+                    <div class="coupon-card__header">
+                        <div class="coupon-card__merchant">${coupon.merchant}</div>
+                        ${coupon.isVerified ? '<span class="badge badge-verified">Verified</span>' : ''}
+                    </div>
+                    <div class="coupon-card__content">
+                        <h3 class="coupon-card__title">${coupon.title}</h3>
+                        <div class="coupon-card__discount">${discountDisplay}</div>
+                        <div class="coupon-card__price">$${coupon.price.toFixed(2)}</div>
+                    </div>
+                    <div class="coupon-card__footer">
+                        <button class="btn btn-secondary" onclick="addToWishlist('${coupon.id}')">
+                            <span class="material-icons">favorite_border</span>
+                        </button>
+                        <button class="btn btn-primary" onclick="buyCoupon('${coupon.id}')">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ===== CORE FUNCTIONS =====
+        function loadDashboard() {
+            // Update stats
+            document.getElementById('couponCount').textContent = state.coupons.length;
+            
+            // Show recent coupons (first 4)
+            const recentCoupons = state.coupons.slice(0, 4);
+            const container = document.getElementById('dashboardCoupons');
+            
+            if (recentCoupons.length > 0) {
+                container.innerHTML = recentCoupons.map(coupon => createCouponCard(coupon)).join('');
+            } else {
+                container.innerHTML = '<p>No coupons available. Start by listing one!</p>';
+            }
+        }
+        
+        function loadBrowseCoupons() {
+            const container = document.getElementById('browseCoupons');
+            
+            if (state.coupons.length > 0) {
+                container.innerHTML = state.coupons.map(coupon => createCouponCard(coupon)).join('');
+            } else {
+                container.innerHTML = '<p>No coupons found.</p>';
+            }
+        }
+        
+        function loadWallet() {
+            document.getElementById('availableBalance').textContent = 
+                `$${state.currentUser.wallet.balance.toFixed(2)}`;
+            document.getElementById('escrowBalance').textContent = 
+                `$${state.currentUser.wallet.escrow.toFixed(2)}`;
+        }
+        
+        function buyCoupon(couponId) {
+            const coupon = state.coupons.find(c => c.id === couponId);
+            if (!coupon) return;
+            
+            if (state.currentUser.wallet.balance < coupon.price) {
+                showToast('Insufficient funds!', 'error');
+                return;
+            }
+            
+            // Deduct from balance
+            state.currentUser.wallet.balance -= coupon.price;
+            state.currentUser.wallet.escrow += coupon.price;
+            
+            // Create transaction
+            const transaction = {
+                id: 'tx_' + Date.now(),
+                type: 'purchase',
+                couponId: coupon.id,
+                amount: coupon.price,
+                status: 'pending',
+                date: new Date().toISOString()
+            };
+            
+            state.currentUser.transactions.push(transaction);
+            
+            // Update UI
+            loadWallet();
+            showToast('Purchase successful! Funds held in escrow.');
+            
+            saveToLocalStorage();
+        }
+        
+        function addToWishlist(couponId) {
+            if (!state.currentUser.wishlist.includes(couponId)) {
+                state.currentUser.wishlist.push(couponId);
+                showToast('Added to wishlist!');
+            } else {
+                state.currentUser.wishlist = state.currentUser.wishlist.filter(id => id !== couponId);
+                showToast('Removed from wishlist.');
+            }
+            saveToLocalStorage();
+        }
+        
+        // ===== FORM HANDLING =====
+        document.getElementById('sellForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const coupon = {
+                id: 'coupon_' + Date.now(),
+                title: document.getElementById('couponTitle').value,
+                merchant: document.getElementById('couponMerchant').value,
+                discountType: document.querySelector('input[name="discountType"]:checked').value,
+                discountValue: parseFloat(document.getElementById('discountValue').value),
+                price: parseFloat(document.getElementById('sellingPrice').value),
+                code: document.getElementById('couponCode').value,
+                isVerified: Math.random() > 0.5,
+                createdAt: new Date().toISOString()
+            };
+            
+            state.coupons.unshift(coupon); // Add to beginning
+            this.reset();
+            
+            // Update UI
+            loadDashboard();
+            showToast('Coupon listed successfully!');
+            
+            saveToLocalStorage();
+        });
+        
+        document.getElementById('resetForm').addEventListener('click', function() {
+            document.getElementById('sellForm').reset();
+        });
+        
+        // ===== DATA PERSISTENCE =====
+        function saveToLocalStorage() {
+            localStorage.setItem('couponAppState', JSON.stringify(state));
+        }
+        
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('couponAppState');
+            if (saved) {
+                Object.assign(state, JSON.parse(saved));
+            } else {
+                // Load demo data
+                loadDemoData();
+            }
+        }
+        
+        function loadDemoData() {
+            state.coupons = [
+                {
+                    id: 'coupon_1',
+                    title: '50% Off Electronics',
+                    merchant: 'Amazon',
+                    discountType: 'percentage',
+                    discountValue: 50,
+                    price: 25.00,
+                    code: 'AMAZON50',
+                    isVerified: true,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'coupon_2',
+                    title: '$20 Off Nike Shoes',
+                    merchant: 'Nike',
+                    discountType: 'fixed',
+                    discountValue: 20,
+                    price: 8.00,
+                    code: 'NIKE20',
+                    isVerified: true,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'coupon_3',
+                    title: '30% Off Starbucks',
+                    merchant: 'Starbucks',
+                    discountType: 'percentage',
+                    discountValue: 30,
+                    price: 5.00,
+                    code: 'STARBUCKS30',
+                    isVerified: false,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+        }
+        
+        function seedDemoData() {
+            loadDemoData();
+            saveToLocalStorage();
+            loadDashboard();
+            loadBrowseCoupons();
+            showToast('Demo data loaded!');
+        }
+        
+        // Make seedDemoData globally accessible
+        window.seedDemoData = seedDemoData;
+        
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load data
+            loadFromLocalStorage();
+            
+            // Set up role switcher
+            const roleSwitcher = document.getElementById('roleSwitcher');
+            roleSwitcher.addEventListener('change', function() {
+                updateUIForRole(this.value);
+            });
+            
+            // Set up navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    switchSection(section);
+                });
+            });
+            
+            // Load initial dashboard
+            loadDashboard();
+            loadWallet();
+            
+            // Show welcome toast
+            setTimeout(() => {
+                showToast('Welcome to CouponExchange! Switch roles using dropdown.');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
